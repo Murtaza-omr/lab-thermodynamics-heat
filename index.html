@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="wave">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 12 — مختبر الديناميكا الحرارية وانتقال الحرارة | Thermodynamics &amp; Heat Transfer Lab</title>
+<meta name="description" content="Interactive university thermodynamics and heat transfer lab: air-standard Otto, Diesel and Brayton cycles, multilayer wall conduction, heat exchanger LMTD/NTU and polytropic processes. Developer Mortada.">
+<style>
+:root{--bg:#050b18;--panel:rgba(13,25,48,.78);--panel2:rgba(17,34,64,.85);--line:rgba(94,234,212,.22);--txt:#e8f4ff;--mut:#9db8d6;--em:#2ee6a8;--ice:#7dd3fc;--vio:#a78bfa;--red:#ff4d5e;--amber:#fbbf24}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 600px at 85% -10%,rgba(251,191,36,.18),transparent),radial-gradient(900px 600px at 0 0,rgba(46,230,168,.18),transparent),var(--bg);color:var(--txt);line-height:1.65}
+.wrap{max-width:1180px;margin:auto;padding:16px;position:relative;z-index:1}
+header.hero{padding:34px 20px 22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(160deg,rgba(17,34,64,.9),rgba(8,17,36,.85));backdrop-filter:blur(14px);text-align:center;overflow:hidden}
+.badge{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:999px;color:var(--em);font-size:.85rem;letter-spacing:.5px}
+h1{font-size:clamp(1.6rem,5vw,2.7rem);margin:12px 0 4px;line-height:1.3}
+.sub{color:var(--mut);max-width:860px;margin:8px auto}.dev{color:var(--ice);font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+.btn{background:linear-gradient(120deg,#b45309,#047857);color:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 16px;cursor:pointer;font:inherit;font-size:.95rem;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(1.08)}.btn.ghost{background:rgba(125,211,252,.1);color:var(--ice)}
+section{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel);backdrop-filter:blur(12px)}
+h2{margin:0 0 6px;font-size:1.35rem}h3{color:var(--ice)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.kpi .v{font-size:1.35rem;font-weight:800;color:var(--em);word-break:break-word}
+.kpi .l{color:var(--mut);font-size:.85rem}.kpi.warn .v{color:var(--amber)}.kpi.bad .v{color:var(--red)}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:12px}
+.ctl{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ctl label{display:block;color:var(--mut);font-size:.9rem;margin-bottom:6px}.ctl output{color:var(--em);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--amber)}
+select,input[type=text],textarea{width:100%;background:#0a1830;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit}
+canvas.chart{width:100%;height:auto;background:rgba(4,10,24,.65);border:1px solid var(--line);border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 8px;border-bottom:1px solid rgba(125,211,252,.14);text-align:center}th{color:var(--ice)}
+.scrollx{overflow-x:auto}
+.eq{font-family:Georgia,serif;background:rgba(4,10,24,.6);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;direction:ltr;text-align:left;overflow-x:auto}
+.note{color:var(--amber)}.mut{color:var(--mut)}.small{font-size:.88rem}
+#log{max-height:160px;overflow:auto;background:rgba(4,10,24,.6);border-radius:12px;padding:10px 14px;font-size:.9rem}
+footer{text-align:center;color:var(--mut);padding:26px 10px}footer a{color:var(--ice);display:inline-block;padding:8px 4px}
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;z-index:60;background:radial-gradient(circle at 32% 28%,#ff8a94,#e11d2e 55%,#8f0f1d);box-shadow:0 8px 26px rgba(225,29,46,.55)}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:16px;background:#fff;border-radius:50%}
+#sabBtn .eye::after{content:"";position:absolute;width:6px;height:7px;background:#111;border-radius:50%;top:var(--py,4px);left:var(--px,3px)}
+#sabBtn .e1{left:15px}#sabBtn .e2{right:15px}
+#sabPanel{position:fixed;bottom:92px;inset-inline-end:18px;width:min(360px,calc(100vw - 36px));max-height:70vh;display:none;flex-direction:column;background:#0b1a33;border:1px solid var(--line);border-radius:18px;z-index:61;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#sabPanel.open{display:flex}#sabHead{padding:12px 16px;background:linear-gradient(120deg,#7f1d2d,#b45309);font-weight:800}
+#sabMsgs{padding:12px;overflow:auto;flex:1;font-size:.93rem}
+.msg{margin:8px 0;padding:9px 12px;border-radius:13px;white-space:pre-wrap;word-break:break-word}
+.msg.me{background:rgba(46,230,168,.16);margin-inline-start:44px}.msg.bot{background:rgba(125,211,252,.13);margin-inline-end:30px}
+#sabForm{display:flex;gap:8px;padding:10px}#sabForm input{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+.chip{background:rgba(167,139,250,.18);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:12px 16px;cursor:pointer;font-size:.83rem;min-height:44px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:560px){section{padding:14px}.kpi .v{font-size:1.02rem}.grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<span class="badge">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 12</span>
+<h1 data-ar="مختبر الديناميكا الحرارية وانتقال الحرارة" data-en="Thermodynamics &amp; Heat Transfer Lab">مختبر الديناميكا الحرارية وانتقال الحرارة</h1>
+<p class="sub" data-ar="دورات قدرة هوائية قياسية (أوتو/ديزل/برايتون) بحالات P-v وT-s حقيقية، جدار متعدد الطبقات بحمل وإشعاع، مبادل حراري LMTD/NTU، وعملية بوليتروبية — كلها محسوبة لحظياً من مدخلاتك، بحدود نموذج موثقة." data-en="Air-standard power cycles (Otto/Diesel/Brayton) with real P-v and T-s states, a multilayer wall with convection and radiation, an LMTD/NTU heat exchanger, and a polytropic process — all computed live from your inputs, with documented model limits.">دورات قدرة هوائية قياسية (أوتو/ديزل/برايتون) بحالات P-v وT-s حقيقية، جدار متعدد الطبقات بحمل وإشعاع، مبادل حراري LMTD/NTU، وعملية بوليتروبية — كلها محسوبة لحظياً من مدخلاتك، بحدود نموذج موثقة.</p>
+<p class="dev" data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</p>
+<nav>
+<a class="btn ghost" href="#dash" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a class="btn ghost" href="#cycles" data-ar="دورات القدرة" data-en="Power Cycles">دورات القدرة</a>
+<a class="btn ghost" href="#wall" data-ar="انتقال الحرارة" data-en="Heat Transfer">انتقال الحرارة</a>
+<a class="btn ghost" href="#hx" data-ar="المبادل الحراري" data-en="Heat Exchanger">المبادل الحراري</a>
+<a class="btn ghost" href="#poly" data-ar="عملية بوليتروبية" data-en="Polytropic Process">عملية بوليتروبية</a>
+<a class="btn ghost" href="#theory" data-ar="النظرية والحدود" data-en="Theory &amp; Limits">النظرية والحدود</a>
+<button class="btn" id="langBtn" type="button">English</button>
+</nav>
+</header>
+
+<section id="dash">
+<h2 data-ar="📊 لوحة التحكم الحية" data-en="📊 Live Dashboard">📊 لوحة التحكم الحية</h2>
+<p class="mut small" data-ar="كل مؤشر محسوب الآن من مدخلات الأقسام أدناه — غيّر أي منزلق وتتحدث اللوحة فوراً." data-en="Every indicator is computed now from the inputs below — move any slider and the dashboard updates instantly.">كل مؤشر محسوب الآن من مدخلات الأقسام أدناه — غيّر أي منزلق وتتحدث اللوحة فوراً.</p>
+<div class="grid" id="kpis"></div>
+<noscript><p class="note">هذا المختبر يحتاج JavaScript للحسابات الحية. / This lab needs JavaScript for live calculations.</p></noscript>
+</section>
+
+<section id="cycles">
+<h2 data-ar="🔥 دورات القدرة الهوائية القياسية" data-en="🔥 Air-Standard Power Cycles">🔥 دورات القدرة الهوائية القياسية</h2>
+<p class="mut small" data-ar="هواء بارد قياسي: cp=1.005 وcv=0.718 kJ/kg·K وγ=1.4 وR=0.287 kJ/kg·K ثابتة. أوتو/ديزل: r نسبة الانضغاط. برايتون: r نسبة ضغط الضاغط. T3 أقصى حرارة." data-en="Cold air-standard: cp=1.005, cv=0.718 kJ/kg·K, γ=1.4, R=0.287 kJ/kg·K constant. Otto/Diesel: r = compression ratio. Brayton: r = compressor pressure ratio. T3 = peak temperature.">هواء بارد قياسي: cp=1.005 وcv=0.718 kJ/kg·K وγ=1.4 وR=0.287 kJ/kg·K ثابتة. أوتو/ديزل: r نسبة الانضغاط. برايتون: r نسبة ضغط الضاغط. T3 أقصى حرارة.</p>
+<div class="controls">
+<div class="ctl"><label for="cycle" data-ar="الدورة" data-en="Cycle">الدورة</label>
+<select id="cycle"><option value="otto">Otto — أوتو</option><option value="diesel">Diesel — ديزل</option><option value="brayton">Brayton — برايتون</option></select></div>
+<div class="ctl"><label for="T1"><span data-ar="حرارة الدخول T1 (K)" data-en="Inlet temperature T1 (K)">حرارة الدخول T1 (K)</span> — <output id="oT1"></output></label><input type="range" id="T1" min="250" max="400" step="1" value="300"></div>
+<div class="ctl"><label for="P1"><span data-ar="ضغط الدخول P1 (kPa)" data-en="Inlet pressure P1 (kPa)">ضغط الدخول P1 (kPa)</span> — <output id="oP1"></output></label><input type="range" id="P1" min="50" max="300" step="1" value="100"></div>
+<div class="ctl"><label for="ratio"><span data-ar="النسبة r" data-en="Ratio r">النسبة r</span> — <output id="oR"></output></label><input type="range" id="ratio" min="2" max="24" step="0.1" value="8"></div>
+<div class="ctl"><label for="T3"><span data-ar="أقصى حرارة T3 (K)" data-en="Peak temperature T3 (K)">أقصى حرارة T3 (K)</span> — <output id="oT3"></output></label><input type="range" id="T3" min="700" max="2200" step="10" value="1600"></div>
+<div class="ctl"><label for="rc"><span data-ar="نسبة القطع rc (ديزل فقط)" data-en="Cutoff ratio rc (Diesel only)">نسبة القطع rc (ديزل فقط)</span> — <output id="oRc"></output></label><input type="range" id="rc" min="1.1" max="4" step="0.05" value="2"></div>
+</div>
+<p id="cycleMsg" class="note" role="status"></p>
+<div class="controls">
+<canvas class="chart" id="cvPV" width="560" height="340" role="img" aria-label="P-v diagram"></canvas>
+<canvas class="chart" id="cvTS" width="560" height="340" role="img" aria-label="T-s diagram"></canvas>
+</div>
+<div class="scrollx"><table id="stateTbl"></table></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="expCsv" type="button" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button>
+<button class="btn ghost" id="expJson" type="button" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button>
+</div>
+</section>
+
+<section id="wall">
+<h2 data-ar="🧱 جدار متعدد الطبقات + زعنفة" data-en="🧱 Multilayer Wall + Fin">🧱 جدار متعدد الطبقات + زعنفة</h2>
+<p class="mut small" data-ar="ثلاث طبقات توصيل على التسلسل مع حمل على الوجهين، وإشعاع من السطح الخارجي إلى المحيط بالتوازي مع الحمل الخارجي (يُحلّ تكرارياً). الزعنفة ألمنيوم (k=237) بعرض 1م على السطح الخارجي، مستقيمة معزولة الطرف، وقاعدتها عند حرارة السطح الخارجي Ts." data-en="Three conduction layers in series with convection on both faces; radiation from the outer surface to surroundings in parallel with outer convection (solved iteratively). Aluminium fin (k=237), 1 m wide, on the outer surface, straight with insulated tip, base at outer-surface temperature Ts.">ثلاث طبقات توصيل على التسلسل مع حمل على الوجهين، وإشعاع من السطح الخارجي إلى المحيط بالتوازي مع الحمل الخارجي (يُحلّ تكرارياً). الزعنفة مستقيمة معزولة الطرف.</p>
+<div class="controls">
+<div class="ctl"><label for="Tin"><span data-ar="حرارة الداخل (°C)" data-en="Inside temp (°C)">حرارة الداخل (°C)</span> — <output id="oTin"></output></label><input type="range" id="Tin" min="15" max="60" step="0.5" value="24"></div>
+<div class="ctl"><label for="Tout"><span data-ar="حرارة الخارج (°C)" data-en="Outside temp (°C)">حرارة الخارج (°C)</span> — <output id="oTout"></output></label><input type="range" id="Tout" min="-10" max="50" step="0.5" value="42"></div>
+<div class="ctl"><label for="area"><span data-ar="مساحة الجدار (m²)" data-en="Wall area (m²)">مساحة الجدار (m²)</span> — <output id="oArea"></output></label><input type="range" id="area" min="1" max="100" step="1" value="20"></div>
+<div class="ctl"><label for="hi"><span data-ar="h داخلي (W/m²K)" data-en="h inside (W/m²K)">h داخلي (W/m²K)</span> — <output id="oHi"></output></label><input type="range" id="hi" min="1" max="30" step="0.5" value="8"></div>
+<div class="ctl"><label for="ho"><span data-ar="h خارجي (W/m²K)" data-en="h outside (W/m²K)">h خارجي (W/m²K)</span> — <output id="oHo"></output></label><input type="range" id="ho" min="2" max="60" step="0.5" value="20"></div>
+<div class="ctl"><label for="eps"><span data-ar="انبعاثية السطح ε" data-en="Surface emissivity ε">انبعاثية السطح ε</span> — <output id="oEps"></output></label><input type="range" id="eps" min="0" max="1" step="0.05" value="0.9"></div>
+<div class="ctl"><label for="mat1" data-ar="الطبقة 1 (داخلية)" data-en="Layer 1 (inner)">الطبقة 1 (داخلية)</label><select id="mat1"></select></div>
+<div class="ctl"><label for="x1"><span data-ar="سمك 1 (cm)" data-en="Thickness 1 (cm)">سمك 1 (cm)</span> — <output id="oX1"></output></label><input type="range" id="x1" min="0.5" max="40" step="0.5" value="2"></div>
+<div class="ctl"><label for="mat2" data-ar="الطبقة 2" data-en="Layer 2">الطبقة 2</label><select id="mat2"></select></div>
+<div class="ctl"><label for="x2"><span data-ar="سمك 2 (cm)" data-en="Thickness 2 (cm)">سمك 2 (cm)</span> — <output id="oX2"></output></label><input type="range" id="x2" min="0.5" max="40" step="0.5" value="20"></div>
+<div class="ctl"><label for="mat3" data-ar="الطبقة 3 (خارجية)" data-en="Layer 3 (outer)">الطبقة 3 (خارجية)</label><select id="mat3"></select></div>
+<div class="ctl"><label for="x3"><span data-ar="سمك 3 (cm)" data-en="Thickness 3 (cm)">سمك 3 (cm)</span> — <output id="oX3"></output></label><input type="range" id="x3" min="0.5" max="40" step="0.5" value="5"></div>
+<div class="ctl"><label for="finL"><span data-ar="طول الزعنفة (cm)" data-en="Fin length (cm)">طول الزعنفة (cm)</span> — <output id="oFinL"></output></label><input type="range" id="finL" min="1" max="30" step="0.5" value="8"></div>
+<div class="ctl"><label for="finT"><span data-ar="سمك الزعنفة (mm)" data-en="Fin thickness (mm)">سمك الزعنفة (mm)</span> — <output id="oFinT"></output></label><input type="range" id="finT" min="0.5" max="10" step="0.5" value="2"></div>
+</div>
+<canvas class="chart" id="cvWall" width="900" height="300" role="img" aria-label="Wall temperature profile"></canvas>
+<div class="scrollx"><table id="wallTbl"></table></div>
+</section>
+
+<section id="hx">
+<h2 data-ar="♨️ المبادل الحراري — LMTD وε-NTU" data-en="♨️ Heat Exchanger — LMTD &amp; ε-NTU">♨️ المبادل الحراري — LMTD وε-NTU</h2>
+<p class="mut small" data-ar="تيارا سائل بسعتي حرارة Ch وCc (kW/K). الفعالية بطريقة ε-NTU، وتُفحص النتيجة بطريقة LMTD (q = UA·ΔTlm) — يجب أن يتطابقا." data-en="Two streams with heat-capacity rates Ch and Cc (kW/K). Effectiveness by ε-NTU, cross-checked by LMTD (q = UA·ΔTlm) — they must agree.">تيارا سائل بسعتي حرارة Ch وCc (kW/K). الفعالية بطريقة ε-NTU، وتُفحص النتيجة بطريقة LMTD (q = UA·ΔTlm) — يجب أن يتطابقا.</p>
+<div class="controls">
+<div class="ctl"><label for="hxType" data-ar="نوع الجريان" data-en="Flow arrangement">نوع الجريان</label>
+<select id="hxType"><option value="counter" data-ar="متعاكس" data-en="Counterflow">متعاكس</option><option value="parallel" data-ar="متوازٍ" data-en="Parallel flow">متوازٍ</option></select></div>
+<div class="ctl"><label for="Th"><span data-ar="دخول الساخن Th,in (°C)" data-en="Hot inlet Th,in (°C)">دخول الساخن Th,in (°C)</span> — <output id="oTh"></output></label><input type="range" id="Th" min="40" max="300" step="1" value="120"></div>
+<div class="ctl"><label for="Tc"><span data-ar="دخول البارد Tc,in (°C)" data-en="Cold inlet Tc,in (°C)">دخول البارد Tc,in (°C)</span> — <output id="oTc"></output></label><input type="range" id="Tc" min="0" max="100" step="1" value="25"></div>
+<div class="ctl"><label for="Ch"><span data-ar="Ch (kW/K)" data-en="Ch (kW/K)">Ch (kW/K)</span> — <output id="oCh"></output></label><input type="range" id="Ch" min="0.2" max="20" step="0.1" value="4"></div>
+<div class="ctl"><label for="Cc"><span data-ar="Cc (kW/K)" data-en="Cc (kW/K)">Cc (kW/K)</span> — <output id="oCc"></output></label><input type="range" id="Cc" min="0.2" max="20" step="0.1" value="6"></div>
+<div class="ctl"><label for="UA"><span data-ar="UA (kW/K)" data-en="UA (kW/K)">UA (kW/K)</span> — <output id="oUA"></output></label><input type="range" id="UA" min="0.1" max="30" step="0.1" value="5"></div>
+</div>
+<p id="hxMsg" class="note" role="status"></p>
+<div class="scrollx"><table id="hxTbl"></table></div>
+</section>
+
+<section id="poly">
+<h2 data-ar="🌀 عملية بوليتروبية لغاز مثالي (هواء)" data-en="🌀 Polytropic Process — Ideal Gas (Air)">🌀 عملية بوليتروبية لغاز مثالي (هواء)</h2>
+<p class="mut small" data-ar="P·vⁿ = ثابت. n=0 ضغط ثابت، n=1 حرارة ثابتة، n=γ أيزنتروبية، n→∞ حجم ثابت (تقريباً). الشغل وΔu وΔh وΔs وq من القانون الأول." data-en="P·vⁿ = const. n=0 isobaric, n=1 isothermal, n=γ isentropic, n→∞ isochoric (approx.). Work, Δu, Δh, Δs and q from the first law.">P·vⁿ = ثابت. n=0 ضغط ثابت، n=1 حرارة ثابتة، n=γ أيزنتروبية، n→∞ حجم ثابت (تقريباً). الشغل وΔu وΔh وΔs وq من القانون الأول.</p>
+<div class="controls">
+<div class="ctl"><label for="pP1"><span data-ar="P1 (kPa)" data-en="P1 (kPa)">P1 (kPa)</span> — <output id="oPP1"></output></label><input type="range" id="pP1" min="50" max="1000" step="5" value="200"></div>
+<div class="ctl"><label for="pT1"><span data-ar="T1 (K)" data-en="T1 (K)">T1 (K)</span> — <output id="oPT1"></output></label><input type="range" id="pT1" min="250" max="900" step="5" value="350"></div>
+<div class="ctl"><label for="pP2"><span data-ar="نسبة الحجم v2/v1" data-en="Volume ratio v2/v1">نسبة الحجم v2/v1</span> — <output id="oPP2"></output></label><input type="range" id="pP2" min="0.2" max="5" step="0.05" value="0.5"></div>
+<div class="ctl"><label for="pN"><span data-ar="الأس n" data-en="Exponent n">الأس n</span> — <output id="oN"></output></label><input type="range" id="pN" min="0" max="2" step="0.01" value="1.3"></div>
+</div>
+<div class="scrollx"><table id="polyTbl"></table></div>
+</section>
+
+<section id="import">
+<h2 data-ar="📥 استيراد نقاط تشغيل دورة (CSV)" data-en="📥 Import Cycle Operating Points (CSV)">📥 استيراد نقاط تشغيل دورة (CSV)</h2>
+<p class="mut small" data-ar="الصق CSV بترويسة name,cycle,T1,r,T3 (cycle = otto/diesel/brayton؛ للديزل أضف عمود rc اختيارياً). تُحسب كفاءة كل نقطة فعلياً وتُرتَّب. الحد 200 صف." data-en="Paste CSV with header name,cycle,T1,r,T3 (cycle = otto/diesel/brayton; optional rc column for Diesel). Each point's efficiency is really computed and ranked. Limit 200 rows.">الصق CSV بترويسة name,cycle,T1,r,T3 (cycle = otto/diesel/brayton؛ للديزل أضف عمود rc اختيارياً). تُحسب كفاءة كل نقطة فعلياً وتُرتَّب. الحد 200 صف.</p>
+<textarea id="csvIn" rows="6" dir="ltr" aria-label="CSV input">name,cycle,T1,r,T3,rc
+Car A,otto,300,8,1600,
+Truck B,diesel,300,18,1800,2
+Turbine C,brayton,300,12,1400,</textarea>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="impBtn" type="button" data-ar="حساب النقاط" data-en="Compute points">حساب النقاط</button>
+</div>
+<p id="impMsg" class="note" role="status"></p>
+<div class="scrollx"><table id="impTbl"></table></div>
+</section>
+
+<section id="theory">
+<h2 data-ar="📚 المعادلات وحدود النموذج والمراجع" data-en="📚 Equations, Model Limits &amp; References">📚 المعادلات وحدود النموذج والمراجع</h2>
+<div class="eq">Otto: η = 1 − r^(1−γ) &nbsp;·&nbsp; Diesel: η = 1 − r^(1−γ)·(rc^γ − 1)/(γ(rc − 1)) &nbsp;·&nbsp; Brayton: η = 1 − rp^((1−γ)/γ)</div>
+<div class="eq">w_net = q_in − q_out &nbsp;·&nbsp; η_Carnot = 1 − T1/T3 &nbsp;·&nbsp; MEP = w_net/(v1 − v2) &nbsp;·&nbsp; BWR = w_comp/w_turb</div>
+<div class="eq">Wall: q = ΔT / ΣR, R_conv = 1/(hA), R_cond = x/(kA), q_rad = εσA(Ts⁴ − Tsur⁴), σ = 5.67×10⁻⁸</div>
+<div class="eq">Fin (insulated tip): η_f = tanh(mL)/(mL), m = √(hP/(kA_c)) &nbsp;·&nbsp; HX: NTU = UA/C_min, q = ε·C_min·(Th,in − Tc,in), q = UA·ΔT_lm</div>
+<div class="eq">Polytropic: T2/T1 = (P2/P1)^((n−1)/n), w = R(T2−T1)/(1−n) [n≠1], w = RT·ln(P1/P2) [n=1], Δs = cp·ln(T2/T1) − R·ln(P2/P1)</div>
+<p class="small" data-ar="حدود النموذج بصراحة: دورات هوائية قياسية باردة — cp/cv ثابتان عند حرارة الغرفة، لا احتراق حقيقي ولا خسائر ضغط ولا احتكاك ولا كفاءات ضاغط/توربين، فالكفاءات تعليمية أعلى من المحركات الحقيقية عادة. الجدار أحادي البعد مستقر، خواص ثابتة، إشعاع سطح رمادي لمحيط كبير. المبادل بلا خسائر للخارج وUA ثابت. ليست أداة تصميم لمحرك أو مبنى حقيقي دون تحقق هندسي." data-en="Model limits, honestly: cold air-standard cycles — cp/cv constant at room temperature, no real combustion, pressure losses, friction, or compressor/turbine efficiencies, so efficiencies are educational and usually above real engines. Wall is 1-D steady with constant properties; gray-surface radiation to large surroundings. Exchanger has no external losses and constant UA. Not a design tool for a real engine or building without engineering verification.">حدود النموذج بصراحة: دورات هوائية قياسية باردة — cp/cv ثابتان عند حرارة الغرفة، لا احتراق حقيقي ولا خسائر ضغط ولا احتكاك ولا كفاءات ضاغط/توربين، فالكفاءات تعليمية أعلى من المحركات الحقيقية عادة. الجدار أحادي البعد مستقر، خواص ثابتة، إشعاع سطح رمادي لمحيط كبير. المبادل بلا خسائر للخارج وUA ثابت. ليست أداة تصميم لمحرك أو مبنى حقيقي دون تحقق هندسي.</p>
+<p class="small mut" data-ar="مراجع: Cengel &amp; Boles, Thermodynamics: An Engineering Approach؛ Incropera et al., Fundamentals of Heat and Mass Transfer؛ قيم k للمواد نموذجية من جداول Incropera (تتغير مع الحرارة والرطوبة والتركيب)." data-en="References: Cengel &amp; Boles, Thermodynamics: An Engineering Approach; Incropera et al., Fundamentals of Heat and Mass Transfer; material k values are typical Incropera table values (they vary with temperature, moisture and composition).">مراجع: Cengel &amp; Boles, Thermodynamics: An Engineering Approach؛ Incropera et al., Fundamentals of Heat and Mass Transfer؛ قيم k للمواد نموذجية من جداول Incropera (تتغير مع الحرارة والرطوبة والتركيب).</p>
+<h3 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h3>
+<div id="log" aria-live="polite"></div>
+</section>
+
+<footer>
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS</p>
+<p><a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified Labs Platform">المنصة الموحدة للمختبرات</a> · <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a> · <a href="https://github.com/Murtaza-omr/lab-thermodynamics-heat" data-ar="المستودع" data-en="Repository">المستودع</a></p>
+<p>Instagram: <a href="https://instagram.com/hd34">@hd34</a> · <a href="tel:+17633422732" dir="ltr">+17633422732</a> · <a href="tel:+447576061496" dir="ltr">+447576061496</a></p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="صابونة AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye e1"></span><span class="eye e2"></span></button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI">
+<div id="sabHead">صابونة AI</div>
+<div id="sabMsgs"></div>
+<div class="chips" id="sabChips"></div>
+<form id="sabForm"><input id="sabIn" type="text" autocomplete="off" aria-label="Ask Sabouna"><button class="btn" id="sabSend" type="submit" aria-label="Send">➤</button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CP=1.005,CV=0.718,GAM=1.4,RG=0.287,SIG=5.67e-8;
+let lang="ar";
+const L=(ar,en)=>lang==="ar"?ar:en;
+const fmt=(x,d=2)=>{if(!isFinite(x))return "—";if(Object.is(x,-0))x=0;return Number(x).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d,minimumFractionDigits:0})};
+const pct=x=>isFinite(x)?fmt(x*100,1)+"%":"—";
+function logEv(ar,en){const el=$("log");const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-US")+" — "+L(ar,en);el.prepend(d);while(el.children.length>30)el.lastChild.remove();}
+
+/* ---------- cycle core (pure) ---------- */
+function cycleCalc(type,T1,P1,r,T3in,rc){
+  const v1=RG*T1/P1;let st,qin,qout,extra={},valid=true,msg="";
+  if(type==="otto"){
+    const T2=T1*Math.pow(r,GAM-1),P2=P1*Math.pow(r,GAM),v2=v1/r,T3=T3in;
+    const P3=P2*T3/T2,T4=T3/Math.pow(r,GAM-1),P4=RG*T4/v1;
+    st=[{T:T1,P:P1,v:v1},{T:T2,P:P2,v:v2},{T:T3,P:P3,v:v2},{T:T4,P:P4,v:v1}];
+    qin=CV*(T3-T2);qout=CV*(T4-T1);
+    if(qin<=0){valid=false;msg="T3≤T2";}
+    extra.mep=(qin-qout)/(v1-v2);
+  }else if(type==="diesel"){
+    const T2=T1*Math.pow(r,GAM-1),P2=P1*Math.pow(r,GAM),v2=v1/r;
+    const T3=T2*rc,v3=rc*v2,re=r/rc;
+    const T4=T3/Math.pow(re,GAM-1),P4=RG*T4/v1;
+    st=[{T:T1,P:P1,v:v1},{T:T2,P:P2,v:v2},{T:T3,P:P2,v:v3},{T:T4,P:P4,v:v1}];
+    qin=CP*(T3-T2);qout=CV*(T4-T1);
+    if(rc>=r){valid=false;msg="rc≥r";}if(rc<=1||qin<=0){valid=false;msg="rc≤1";}
+    extra.mep=(qin-qout)/(v1-v2);extra.T3derived=T3;
+  }else{
+    const a=(GAM-1)/GAM,T2=T1*Math.pow(r,a),P2=P1*r,T3=T3in;
+    const T4=T3/Math.pow(r,a);
+    st=[{T:T1,P:P1,v:v1},{T:T2,P:P2,v:RG*T2/P2},{T:T3,P:P2,v:RG*T3/P2},{T:T4,P:P1,v:RG*T4/P1}];
+    qin=CP*(T3-T2);qout=CP*(T4-T1);
+    if(qin<=0){valid=false;msg="T3≤T2";}
+    extra.wcomp=CP*(T2-T1);extra.wturb=CP*(T3-T4);
+    extra.bwr=extra.wturb>0?extra.wcomp/extra.wturb:NaN;
+  }
+  const w=qin-qout,eta=qin>0?w/qin:NaN;
+  const Tpeak=Math.max(...st.map(s=>s.T));
+  return{type,st,qin,qout,w,eta,carnot:1-T1/Tpeak,Tpeak,valid,msg,...extra};
+}
+let cur=null,curWall=null,curHX=null,curPoly=null;
+
+function drawDiagram(cv,pts,xlab,ylab,color,states,invalid){
+  const c=cv.getContext("2d"),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+  c.save();c.direction="ltr";
+  const padL=58,padR=16,padT=18,padB=42;
+  let xs=pts.flatMap(p=>p.map(q=>q[0])),ys=pts.flatMap(p=>p.map(q=>q[1]));
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if(x1-x0<1e-9){x1=x0+1} if(y1-y0<1e-9){y1=y0+1}
+  const mx=(x1-x0)*0.08,my=(y1-y0)*0.1;x0-=mx;x1+=mx;y0-=my;y1+=my;if(xlab.startsWith("v"))x0=Math.max(0,x0);if(ylab.startsWith("P")||ylab.startsWith("T"))y0=Math.max(0,y0);
+  const X=v=>padL+(v-x0)/(x1-x0)*(W-padL-padR),Y=v=>H-padB-(v-y0)/(y1-y0)*(H-padT-padB);
+  c.strokeStyle="rgba(125,211,252,.35)";c.fillStyle="#9db8d6";c.font="12px system-ui";
+  c.beginPath();c.moveTo(padL,padT);c.lineTo(padL,H-padB);c.lineTo(W-padR,H-padB);c.stroke();
+  c.fillText(xlab,W/2-30,H-10);c.save();c.translate(14,H/2);c.rotate(-Math.PI/2);c.fillText(ylab,-30,0);c.restore();
+  const xd=Math.abs(x1)<1?3:2,yd=Math.abs(y1)>1000?0:1;
+  c.fillText(fmt(x0,xd),padL-8,H-padB+16);c.fillText(fmt(x1,xd),W-padR-34,H-padB+16);
+  c.fillText(fmt(y0,yd),6,H-padB);c.fillText(fmt(y1,yd),6,padT+4);
+  pts.forEach((path,i)=>{
+    c.strokeStyle=[color,"#fbbf24","#a78bfa","#2ee6a8"][i%4];c.lineWidth=2.5;c.beginPath();
+    path.forEach((q,j)=>j?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke();
+  });
+  if(states){c.font="bold 13px system-ui";states.forEach((q,i)=>{c.fillStyle="#fff";c.beginPath();c.arc(X(q[0]),Y(q[1]),4,0,7);c.fill();c.fillStyle="#fbbf24";c.fillText(String(i+1),X(q[0])+7,Y(q[1])-7);});}
+  if(invalid){c.fillStyle="#ff4d5e";c.font="bold 15px system-ui";c.fillText("⚠ INVALID / غير صالحة",padL+10,padT+16);}
+  c.restore();
+}
+function cyclePaths(res){
+  const s=res.st,pv=[],ts=[];
+  const sOf=st=>CP*Math.log(st.T/s[0].T)-RG*Math.log(st.P/s[0].P);
+  const kinds=res.type==="otto"?["isen","v","isen","v"]:res.type==="diesel"?["isen","p","isen","v"]:["isen","p","isen","p"];
+  for(let i=0;i<4;i++){
+    const a=s[i],b=s[(i+1)%4],k=kinds[i],pp=[],tt=[];
+    for(let j=0;j<=24;j++){
+      const f=j/24;let T,P,v;
+      if(k==="isen"){v=a.v*Math.pow(b.v/a.v,f);P=a.P*Math.pow(a.v/v,GAM);T=P*v/RG;}
+      else if(k==="v"){v=a.v;T=a.T+(b.T-a.T)*f;P=RG*T/v;}
+      else{P=a.P;T=a.T+(b.T-a.T)*f;v=RG*T/P;}
+      pp.push([v,P]);tt.push([sOf({T,P}),T]);
+    }
+    pv.push(pp);ts.push(tt);
+  }
+  return{pv,ts};
+}
+
+/* ---------- wall ---------- */
+const MATS=[
+ {ar:"جبس",en:"Gypsum plaster",k:0.17},{ar:"طابوق",en:"Brick",k:0.72},
+ {ar:"خرسانة",en:"Concrete",k:1.4},{ar:"عازل EPS",en:"EPS insulation",k:0.035},
+ {ar:"صوف معدني",en:"Mineral wool",k:0.04},{ar:"خشب",en:"Wood",k:0.15},
+ {ar:"زجاج",en:"Glass",k:1.0},{ar:"فولاذ",en:"Steel",k:50},
+ {ar:"ألمنيوم",en:"Aluminium",k:237},{ar:"نحاس",en:"Copper",k:401}];
+function wallCalc(){
+  const Tin=+$("Tin").value,Tout=+$("Tout").value,A=+$("area").value,hi=+$("hi").value,ho=+$("ho").value,eps=+$("eps").value;
+  const ks=[+$("mat1").value,+$("mat2").value,+$("mat3").value].map(i=>MATS[i].k);
+  const xs=[+$("x1").value,+$("x2").value,+$("x3").value].map(v=>v/100);
+  const Rfilm=1/hi,Rlayers=xs.map((x,i)=>x/ks[i]);
+  const Rser=Rfilm+Rlayers.reduce((a,b)=>a+b,0);
+  // solve outer surface temp Ts: (Tin-Ts)/Rser = ho(Ts-Tout)+eps*sig*((Ts+273.15)^4-(Tout+273.15)^4)
+  const f=Ts=>(Tin-Ts)/Rser-ho*(Ts-Tout)-eps*SIG*(Math.pow(Ts+273.15,4)-Math.pow(Tout+273.15,4));
+  let lo=Math.min(Tin,Tout)-60,hiB=Math.max(Tin,Tout)+60;
+  for(let i=0;i<100;i++){const mid=(lo+hiB)/2;if(f(lo)*f(mid)<=0)hiB=mid;else lo=mid;}
+  const Ts=(lo+hiB)/2,qpp=(Tin-Ts)/Rser,q=qpp*A;
+  const qConv=ho*(Ts-Tout)*A,qRad=eps*SIG*A*(Math.pow(Ts+273.15,4)-Math.pow(Tout+273.15,4));
+  let temps=[Tin],t=Tin-qpp*Rfilm;temps.push(t);
+  Rlayers.forEach(R=>{t-=qpp*R;temps.push(t);});
+  const U=Math.abs(Tin-Tout)>1e-9?qpp/(Tin-Tout):NaN;
+  // aluminium fin, width 1 m, h=ho
+  const finL=+$("finL").value/100,finT=+$("finT").value/1000,kAl=237,Wd=1;
+  const Ac=Wd*finT,P=2*(Wd+finT),m=Math.sqrt(ho*P/(kAl*Ac));
+  const etaFin=Math.tanh(m*finL)/(m*finL);
+  const thetaB=Ts-Tout,qFin=etaFin*ho*(P*finL)*thetaB;
+  const effFin=etaFin*(P*finL)/Ac;
+  return{Tin,Tout,A,hi,ho,eps,ks,xs,temps,Ts,qpp,q,qConv,qRad,U,etaFin,qFin,effFin,m,finL,finT,thetaB};
+}
+
+/* ---------- heat exchanger ---------- */
+function hxCalc(){
+  const type=$("hxType").value,Th=+$("Th").value,Tc=+$("Tc").value,Ch=+$("Ch").value,Cc=+$("Cc").value,UA=+$("UA").value;
+  if(Th<=Tc)return{valid:false,type,Th,Tc,Ch,Cc,UA};
+  const Cmin=Math.min(Ch,Cc),Cmax=Math.max(Ch,Cc),Cr=Cmin/Cmax,NTU=UA/Cmin;
+  let eff;
+  if(type==="counter"){
+    eff=Math.abs(Cr-1)<1e-9?NTU/(1+NTU):(1-Math.exp(-NTU*(1-Cr)))/(1-Cr*Math.exp(-NTU*(1-Cr)));
+  }else eff=(1-Math.exp(-NTU*(1+Cr)))/(1+Cr);
+  const q=eff*Cmin*(Th-Tc),ThOut=Th-q/Ch,TcOut=Tc+q/Cc;
+  const dTin=Th-Tc;let lmtd;
+  if(type==="parallel"){const x=NTU*(1+Cr);lmtd=dTin*(1-Math.exp(-x))/x;}
+  else if(Math.abs(Cr-1)<1e-9){lmtd=dTin/(1+NTU);}
+  else{const E=Math.exp(-NTU*(1-Cr)),den=1-Cr*E;
+    const dTa=dTin*(1-Cr)/den,dTb=dTin*E*(1-Cr)/den;
+    lmtd=Math.abs(dTa-dTb)/(NTU*(1-Cr));}
+  return{valid:true,type,Th,Tc,Ch,Cc,UA,Cmin,Cr,NTU,eff,q,ThOut,TcOut,lmtd,qLmtd:UA*lmtd};
+}
+
+/* ---------- polytropic ---------- */
+function polyCalc(){
+  const P1=+$("pP1").value,T1=+$("pT1").value,vr=+$("pP2").value,n=+$("pN").value;
+  const v1=RG*T1/P1,v2=vr*v1;
+  const T2=T1*Math.pow(1/vr,n-1),P2=P1*Math.pow(1/vr,n);
+  const w=Math.abs(n-1)<1e-9?RG*T1*Math.log(vr):(P2*v2-P1*v1)/(1-n);
+  const du=CV*(T2-T1),dh=CP*(T2-T1);
+  const ds=CP*Math.log(T2/T1)-RG*Math.log(P2/P1);
+  return{P1,T1,vr,n,v1,v2,T2,P2,w,du,dh,ds,q:du+w};
+}
+
+/* ---------- render ---------- */
+function kpi(v,l,cls){return `<div class="kpi ${cls||""}"><div class="v">${v}</div><div class="l">${l}</div></div>`}
+function render(){
+  const type=$("cycle").value,T1=+$("T1").value,P1=+$("P1").value,r=+$("ratio").value,T3=+$("T3").value,rc=+$("rc").value;
+  $("oT1").textContent=fmt(T1,0);$("oP1").textContent=fmt(P1,0);$("oR").textContent=fmt(r,1);
+  $("oT3").textContent=fmt(T3,0);$("oRc").textContent=fmt(rc,2);
+  $("rc").disabled=type!=="diesel";$("T3").disabled=type==="diesel";
+  cur=cycleCalc(type,T1,P1,r,T3,rc);
+  $("cycleMsg").textContent=!cur.valid
+    ?(cur.msg==="rc≥r"?L("⚠ نسبة القطع rc يجب أن تكون أصغر من نسبة الانضغاط r — النتائج غير صالحة فيزيائياً.","⚠ Cutoff ratio rc must be smaller than compression ratio r — results are not physically valid.")
+      :cur.msg==="rc≤1"?L("⚠ نسبة القطع rc يجب أن تتجاوز 1 — لا توجد إضافة حرارة.","⚠ Cutoff ratio rc must exceed 1 — no heat addition.")
+      :L("⚠ أقصى حرارة T3 لا تتجاوز حرارة نهاية الانضغاط T2 — لا توجد إضافة حرارة، ليست دورة قدرة.","⚠ Peak temperature T3 does not exceed end-of-compression T2 — no heat addition, not a power cycle."))
+    :(type==="diesel"?L("ملاحظة: في الديزل تُشتق T3 من rc (T3 = T2·rc) لذلك منزلق T3 معطّل.","Note: in Diesel, T3 is derived from rc (T3 = T2·rc), so the T3 slider is disabled."):"");
+  const paths=cyclePaths(cur);
+  drawDiagram($("cvPV"),paths.pv,"v (m³/kg)","P (kPa)","#7dd3fc",cur.st.map(s=>[s.v,s.P]),!cur.valid);
+  const s0=cur.st[0];drawDiagram($("cvTS"),paths.ts,"s−s₁ (kJ/kg·K)","T (K)","#ff8a94",cur.st.map(s=>[CP*Math.log(s.T/s0.T)-RG*Math.log(s.P/s0.P),s.T]),!cur.valid);
+  $("stateTbl").innerHTML=`<tr><th>${L("الحالة","State")}</th><th>T (K)</th><th>P (kPa)</th><th>v (m³/kg)</th></tr>`+
+    cur.st.map((s,i)=>`<tr><td>${i+1}</td><td>${fmt(s.T,1)}</td><td>${fmt(s.P,1)}</td><td>${fmt(s.v,4)}</td></tr>`).join("")+
+    `<tr><td colspan="4">${L("حرارة مضافة q_in","Heat in q_in")}: ${fmt(cur.qin,1)} kJ/kg · ${L("حرارة مرفوضة q_out","Heat out q_out")}: ${fmt(cur.qout,1)} · ${L("شغل صافٍ w","Net work w")}: ${fmt(cur.w,1)} · η: ${pct(cur.eta)} · Carnot: ${pct(cur.carnot)}${cur.mep!==undefined?" · MEP: "+fmt(cur.mep,0)+" kPa":""}${cur.bwr!==undefined?" · BWR: "+pct(cur.bwr):""}</td></tr>`;
+
+  ["Tin","Tout","area","hi","ho","eps","x1","x2","x3","finL","finT"].forEach(id=>{
+    const o=$("o"+id.charAt(0).toUpperCase()+id.slice(1));if(o)o.textContent=fmt(+$(id).value,2);});
+  curWall=wallCalc();const w=curWall;
+  const labels=[L("هواء الداخل","Inside air"),L("السطح الداخلي","Inner surface"),L("بعد الطبقة 1","After layer 1"),L("بعد الطبقة 2","After layer 2"),L("السطح الخارجي","Outer surface")];
+  $("wallTbl").innerHTML=`<tr><th>${L("الموضع","Location")}</th><th>T (°C)</th></tr>`+
+    w.temps.map((t,i)=>`<tr><td>${labels[i]}</td><td>${fmt(t,2)}</td></tr>`).join("")+
+    `<tr><td colspan="2">q = ${fmt(w.q,1)} W (${fmt(w.qpp,2)} W/m²) · ${L("حمل خارجي","Outer convection")}: ${fmt(w.qConv,1)} W · ${L("إشعاع","Radiation")}: ${fmt(w.qRad,1)} W · U = ${fmt(w.U,3)} W/m²K · ${L("كفاءة الزعنفة","Fin efficiency")}: ${pct(w.etaFin)} · q_fin ≈ ${fmt(w.qFin,1)} W/m ${L("عرض","width")}</td></tr>`;
+  // wall profile canvas
+  (function(){const cv=$("cvWall"),c=cv.getContext("2d"),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);c.save();c.direction="ltr";
+    const total=w.xs.reduce((a,b)=>a+b,0),pad=50;
+    const tmin=Math.min(...w.temps,w.Tout)-2,tmax=Math.max(...w.temps,w.Tin)+2;
+    const X=f=>pad+f*(W-2*pad),Y=t=>H-40-(t-tmin)/(tmax-tmin)*(H-80);
+    const fr=[0,0.06];let acc=0.06;w.xs.forEach(x=>{acc+=0.88*x/total;fr.push(acc);});
+    const cols=["rgba(125,211,252,.25)","rgba(251,191,36,.3)","rgba(46,230,168,.25)","rgba(167,139,250,.3)"];
+    for(let i=0;i<4;i++){c.fillStyle=cols[i];c.fillRect(X(fr[i]),30,X(fr[i+1])-X(fr[i]),H-70);}
+    c.strokeStyle="#ff8a94";c.lineWidth=3;c.beginPath();
+    w.temps.forEach((t,i)=>i?c.lineTo(X(fr[i]),Y(t)):c.moveTo(X(fr[i]),Y(t)));c.stroke();
+    c.fillStyle="#e8f4ff";c.font="13px system-ui";
+    w.temps.forEach((t,i)=>{c.beginPath();c.arc(X(fr[i]),Y(t),4,0,7);c.fill();c.fillText(fmt(t,1)+"°",X(fr[i])-14,Y(t)-10);});
+    c.strokeStyle="#7dd3fc";c.setLineDash([5,4]);c.beginPath();c.moveTo(X(fr[4]),Y(w.temps[4]));c.lineTo(X(1),Y(w.Tout));c.stroke();c.setLineDash([]);
+    c.fillStyle="#7dd3fc";c.beginPath();c.arc(X(1),Y(w.Tout),4,0,7);c.fill();c.fillText(fmt(w.Tout,1)+"°",X(1)-30,Y(w.Tout)-10);
+    c.fillText(L("داخل","inside"),pad,H-14);c.fillText(L("خارج","outside"),W-pad-40,H-14);c.restore();})();
+
+  ["Th","Tc","Ch","Cc","UA"].forEach(id=>{const o=$("o"+id);if(o)o.textContent=fmt(+$(id).value,1);});
+  curHX=hxCalc();const h=curHX;
+  $("hxMsg").textContent=h.valid?"":L("⚠ حرارة دخول الساخن يجب أن تتجاوز البارد.","⚠ Hot inlet must exceed cold inlet.");
+  $("hxTbl").innerHTML=h.valid?`<tr><th>${L("الكمية","Quantity")}</th><th>${L("القيمة","Value")}</th></tr>`+
+    [[L("الفعالية ε","Effectiveness ε"),pct(h.eff)],["NTU",fmt(h.NTU,3)],["Cr = Cmin/Cmax",fmt(h.Cr,3)],
+     [L("معدل الحرارة q","Heat rate q"),fmt(h.q,2)+" kW"],
+     [L("خروج الساخن","Hot outlet"),fmt(h.ThOut,1)+" °C"],[L("خروج البارد","Cold outlet"),fmt(h.TcOut,1)+" °C"],
+     ["ΔT_lm",fmt(h.lmtd,2)+" K"],[L("فحص LMTD: UA·ΔTlm","LMTD check: UA·ΔTlm"),fmt(h.qLmtd,2)+" kW"]]
+    .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(""):"";
+
+  $("oPP1").textContent=fmt(+$("pP1").value,0);$("oPT1").textContent=fmt(+$("pT1").value,0);
+  $("oPP2").textContent=fmt(+$("pP2").value,2);$("oN").textContent=fmt(+$("pN").value,2);
+  curPoly=polyCalc();const p=curPoly;
+  const kind=Math.abs(p.n)<1e-9?L("ضغط ثابت","isobaric"):Math.abs(p.n-1)<1e-9?L("حرارة ثابتة","isothermal"):Math.abs(p.n-GAM)<1e-9?L("أيزنتروبية","isentropic"):L("بوليتروبية عامة","general polytropic");
+  $("polyTbl").innerHTML=`<tr><th>${L("الكمية","Quantity")}</th><th>${L("القيمة","Value")}</th></tr>`+
+    [[L("نوع العملية","Process type"),kind],["T2",fmt(p.T2,1)+" K"],["P2",fmt(p.P2,1)+" kPa"],
+     ["v1 → v2",fmt(p.v1,4)+" → "+fmt(p.v2,4)+" m³/kg"],
+     [L("شغل الحدود w","Boundary work w"),fmt(p.w,2)+" kJ/kg"],["Δu",fmt(p.du,2)+" kJ/kg"],
+     ["Δh",fmt(p.dh,2)+" kJ/kg"],["Δs",fmt(p.ds,4)+" kJ/kg·K"],
+     [L("حرارة q = Δu + w","Heat q = Δu + w"),fmt(p.q,2)+" kJ/kg"]]
+    .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+
+  $("kpis").innerHTML=
+    kpi(pct(cur.eta),L("كفاءة الدورة η","Cycle efficiency η"),cur.valid?"":"bad")+
+    kpi(fmt(cur.w,0)+" kJ/kg",L("الشغل الصافي","Net work"))+
+    kpi(fmt(cur.qin,0)+" kJ/kg",L("الحرارة المضافة","Heat added"))+
+    kpi(pct(cur.carnot),L("حد كارنو","Carnot limit"),"warn")+
+    kpi(fmt(cur.Tpeak,0)+" K",L("أقصى حرارة","Peak temperature"))+
+    kpi(cur.mep!==undefined?fmt(cur.mep,0)+" kPa":pct(cur.bwr),cur.mep!==undefined?"MEP":L("نسبة الشغل الراجع BWR","Back-work ratio"))+
+    kpi(fmt(w.q,0)+" W",L("حرارة الجدار q","Wall heat rate q"))+
+    kpi(fmt(w.U,2),L("معامل U (W/m²K)","U-value (W/m²K)"))+
+    kpi(pct(w.etaFin),L("كفاءة الزعنفة","Fin efficiency"))+
+    kpi(h.valid?pct(h.eff):"—",L("فعالية المبادل ε","Exchanger ε"))+
+    kpi(h.valid?fmt(h.q,1)+" kW":"—",L("حرارة المبادل","Exchanger heat rate"))+
+    kpi(fmt(p.w,0)+" kJ/kg",L("شغل البوليتروبية","Polytropic work"));
+}
+
+/* ---------- import / export ---------- */
+function splitCSV(text){
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=ch;}
+    else if(ch==='"'&&cell==="")q=true;
+    else if(ch===","){row.push(cell);cell="";}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";rows.push(row);row=[];}
+    else cell+=ch;}
+  row.push(cell);rows.push(row);
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+const strictNum=v=>{if(v===undefined||String(v).trim()==="")return NaN;const n=Number(String(v).trim());return Number.isFinite(n)?n:NaN;};
+function parseCSV(text){
+  const rows=splitCSV(text.replace(/^\uFEFF/,""));
+  if(rows.length<2)throw new Error("empty");
+  const head=rows[0].map(x=>x.trim().toLowerCase());
+  const idx=n=>head.indexOf(n);
+  ["name","cycle","t1","r","t3"].forEach(c=>{if(idx(c)<0)throw new Error("missing "+c);});
+  if(rows.length-1>200)throw new Error("too many");
+  return rows.slice(1).map((cells,i)=>{
+    const name=(cells[idx("name")]||"").trim()||("row "+(i+2));
+    const type=(cells[idx("cycle")]||"").trim().toLowerCase();
+    const T1=strictNum(cells[idx("t1")]),r=strictNum(cells[idx("r")]),T3=strictNum(cells[idx("t3")]);
+    const rcIdx=idx("rc"),rcRaw=rcIdx>=0?cells[rcIdx]:undefined;
+    const rc=(rcRaw!==undefined&&String(rcRaw).trim()!=="")?strictNum(rcRaw):(type==="diesel"&&T1>0&&r>1?T3/(T1*Math.pow(r,GAM-1)):2);
+    if(!["otto","diesel","brayton"].includes(type)||!(T1>0)||!(r>1)||!(T3>0)||!(rc>1)||!Number.isFinite(rc))return{name,error:true};
+    const res=cycleCalc(type,T1,100,r,T3,rc);
+    return{name,type,T1,r,T3:res.Tpeak,eta:res.eta,w:res.w,valid:res.valid};
+  });
+}
+let lastImport=null;
+function renderImport(){
+  if(!lastImport)return;
+  const{ok,bad}=lastImport;
+  $("impTbl").innerHTML=`<tr><th>${L("الاسم","Name")}</th><th>${L("الدورة","Cycle")}</th><th>T1</th><th>r</th><th>Tpeak</th><th>η</th><th>w (kJ/kg)</th></tr>`+
+    ok.map(r=>`<tr><td></td><td>${r.type}</td><td>${fmt(r.T1,0)}</td><td>${fmt(r.r,1)}</td><td>${fmt(r.T3,0)}</td><td>${pct(r.eta)}${r.valid?"":" ⚠"}</td><td>${fmt(r.w,0)}</td></tr>`).join("");
+  [...$("impTbl").querySelectorAll("tr")].slice(1).forEach((tr,i)=>tr.cells[0].textContent=ok[i].name);
+  $("impMsg").textContent=L(`حُسبت ${ok.length} نقطة ورُتّبت بالكفاءة.`+(bad?` ${bad} صف غير صالح تُرك.`:""),
+    `Computed ${ok.length} points, ranked by efficiency.`+(bad?` ${bad} invalid row(s) skipped.`:""));
+}
+$("impBtn").addEventListener("click",()=>{
+  try{
+    const rows=parseCSV($("csvIn").value);
+    lastImport={ok:rows.filter(r=>!r.error).sort((a,b)=>(b.eta||-9)-(a.eta||-9)),bad:rows.filter(r=>r.error).length};
+    renderImport();
+    logEv("استيراد نقاط تشغيل وحسابها","Imported and computed operating points");
+  }catch(e){lastImport=null;$("impTbl").innerHTML="";
+    $("impMsg").textContent=L("⚠ CSV غير صالح: تأكد من الترويسة name,cycle,T1,r,T3 وحد 200 صف.","⚠ Invalid CSV: check header name,cycle,T1,r,T3 and the 200-row limit.");}
+});
+function download(name,content,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("expCsv").addEventListener("click",()=>{
+  if(!cur)return;
+  const num=x=>Number.isFinite(x)?x:"";
+  const rows=[["state","T_K","P_kPa","v_m3kg"],...cur.st.map((s,i)=>[i+1,s.T.toFixed(2),s.P.toFixed(2),s.v.toFixed(5)]),
+    [],["cycle",cur.type],["valid",cur.valid],["invalid_reason",cur.valid?"":cur.msg],
+    ["eta",num(cur.eta)],["carnot_eta",num(cur.carnot)],["w_kJkg",num(cur.w)],["qin_kJkg",num(cur.qin)],["qout_kJkg",num(cur.qout)],
+    ["Tpeak_K",num(cur.Tpeak)],["mep_kPa",num(cur.mep)],["bwr",num(cur.bwr)]];
+  download("lab12-cycle.csv",rows.map(r=>r.join(",")).join("\n"),"text/csv");
+  logEv("تصدير CSV للدورة","Exported cycle CSV");
+});
+$("expJson").addEventListener("click",()=>{
+  download("lab12-results.json",JSON.stringify({lab:"LAB 12 Thermodynamics & Heat Transfer",developer:"Developer Mortada / المطور مرتضى",inputs:{cycle:$("cycle").value,T1:+$("T1").value,P1:+$("P1").value,r:+$("ratio").value,T3:+$("T3").value,rc:+$("rc").value},cycle:cur,wall:curWall,heatExchanger:curHX,polytropic:curPoly},null,2),"application/json");
+  logEv("تصدير JSON شامل","Exported full JSON");
+});
+
+/* ---------- language ---------- */
+function fillMats(){
+  ["mat1","mat2","mat3"].forEach((id,i)=>{
+    const sel=$(id),prev=sel.value;
+    sel.innerHTML=MATS.map((m,j)=>`<option value="${j}">${L(m.ar,m.en)} (k=${m.k})</option>`).join("");
+    sel.value=prev!==""?prev:[0,1,3][i];
+  });
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en;});
+  $("langBtn").textContent=lang==="ar"?"English":"العربية";
+  $("sabIn").placeholder=L("اسأل صابونة عن المختبر…","Ask Sabouna about the lab…");
+  fillMats();render();renderChips();renderImport();
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();logEv("تبديل اللغة","Language switched");});
+
+/* ---------- Sabouna ---------- */
+const sabPanel=$("sabPanel");
+$("sabBtn").addEventListener("click",()=>{const open=sabPanel.classList.toggle("open");$("sabBtn").setAttribute("aria-expanded",open);if(open)$("sabIn").focus();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sabPanel.classList.contains("open")){sabPanel.classList.remove("open");$("sabBtn").setAttribute("aria-expanded","false");$("sabBtn").focus();}});
+document.addEventListener("pointermove",e=>{
+  const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  const dx=Math.max(-3,Math.min(3,(e.clientX-cx)/60)),dy=Math.max(-2,Math.min(3,(e.clientY-cy)/60));
+  $("sabBtn").style.setProperty("--px",(3+dx)+"px");$("sabBtn").style.setProperty("--py",(4+dy)+"px");
+});
+function sabSay(text,me){const d=document.createElement("div");d.className="msg "+(me?"me":"bot");d.textContent=text;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=1e9;}
+function localAnswer(q){
+  const s=q.toLowerCase();
+  if(/اسمك|من صنعك|من صانعك|من طورك|من أنت|من انت|من هو صانعك|من مطورك|who made you|who is your developer|who is your maker|who created you|who developed you|who are you|your name/.test(s))
+    return L("أنا صابونة AI، مساعدة هذا المختبر، وصانعي ومطوّري هو المطور مرتضى.","I am Sabouna AI, this lab's assistant, and my maker and developer is Developer Mortada.");
+  if(/كفاءة الدورة|كفاءة كارنو|cycle efficiency|efficiency of (the|this|current)|carnot|\beta\b/.test(s)&&cur)
+    return L(`${cur.valid?"":"⚠ الدورة الحالية غير صالحة فيزيائياً. "}كفاءة الدورة الحالية (${cur.type}) هي ${pct(cur.eta)}، والشغل الصافي ${fmt(cur.w,1)} kJ/kg، وحد كارنو بين T1 وأقصى حرارة ${pct(cur.carnot)}. جرّب رفع r وراقب الكفاءة.`,
+      `${cur.valid?"":"⚠ Current cycle is not physically valid. "}Current cycle (${cur.type}) efficiency is ${pct(cur.eta)}, net work ${fmt(cur.w,1)} kJ/kg, Carnot limit ${pct(cur.carnot)}. Try raising r and watch efficiency.`);
+  if(/أوتو|ديزل|برايتون|otto|diesel|brayton|الدورات|دورات القدرة|power cycles|three cycles/.test(s))
+    return L("الدورات الثلاث هوائية قياسية باردة: أوتو إضافة حرارة بحجم ثابت، ديزل بضغط ثابت (T3=T2·rc)، برايتون توربين غازي بنسبة ضغط. اختر من قائمة الدورة وحرّك r وT1 وT3؛ مخططا P-v وT-s والحالات تتحدث فوراً.",
+      "All three are cold air-standard cycles: Otto adds heat at constant volume, Diesel at constant pressure (T3=T2·rc), Brayton is a gas turbine by pressure ratio. Pick a cycle and move r, T1, T3; P-v/T-s diagrams and states update instantly.");
+  if(/جدار|زعنفة|عازل|\bfin\b|wall (heat|insulation|temperature)/.test(s)&&curWall)
+    return L(`حرارة الجدار الحالية q=${fmt(curWall.q,0)} W ومعامل U=${fmt(curWall.U,2)} W/m²K وكفاءة الزعنفة ${pct(curWall.etaFin)}. أكبر مقاومة عادة طبقة العازل؛ جرّب زيادة سمكها.`,
+      `Current wall heat rate q=${fmt(curWall.q,0)} W, U=${fmt(curWall.U,2)} W/m²K, fin efficiency ${pct(curWall.etaFin)}. The insulation layer is usually the largest resistance; try thickening it.`);
+  if(/مبادل|exchanger|lmtd|ntu/.test(s)&&curHX&&!curHX.valid)
+    return L("المبادل الحالي غير صالح: حرارة دخول الساخن يجب أن تتجاوز البارد. عدّل Th وTc.","Current exchanger is invalid: hot inlet must exceed cold inlet. Adjust Th and Tc.");
+  if(/مبادل|exchanger|lmtd|ntu/.test(s)&&curHX&&curHX.valid)
+    return L(`فعالية المبادل الحالية ε=${pct(curHX.eff)} وNTU=${fmt(curHX.NTU,2)} وq=${fmt(curHX.q,1)} kW، وفحص LMTD يعطي ${fmt(curHX.qLmtd,1)} kW — تطابق يؤكد الحساب. المتعاكس أكفأ من المتوازي لنفس UA.`,
+      `Current exchanger ε=${pct(curHX.eff)}, NTU=${fmt(curHX.NTU,2)}, q=${fmt(curHX.q,1)} kW, and the LMTD check gives ${fmt(curHX.qLmtd,1)} kW — agreement confirms the math. Counterflow beats parallel for the same UA.`);
+  if(/بوليتروبية|polytropic/.test(s)&&curPoly)
+    return L(`العملية الحالية n=${fmt(curPoly.n,2)}: T2=${fmt(curPoly.T2,0)} K، الشغل ${fmt(curPoly.w,1)} kJ/kg، وq=${fmt(curPoly.q,1)} kJ/kg. n=1 حرارة ثابتة وn=1.4 أيزنتروبية.`,
+      `Current process n=${fmt(curPoly.n,2)}: T2=${fmt(curPoly.T2,0)} K, work ${fmt(curPoly.w,1)} kJ/kg, q=${fmt(curPoly.q,1)} kJ/kg. n=1 is isothermal, n=1.4 isentropic.`);
+  if(/كيف أستخدم|كيف استخدم|طريقة الاستخدام|how to use|how do i use|استخدام المختبر/.test(s))
+    return L("حرّك المنزلقات في كل قسم ولوحة التحكم تتحدث لحظياً. صدّر CSV/JSON من قسم الدورات، أو الصق نقاط تشغيل CSV في قسم الاستيراد لحساب كفاءاتها وترتيبها.",
+      "Move the sliders in each section and the dashboard updates live. Export CSV/JSON from the cycles section, or paste operating-point CSV in the import section to compute and rank efficiencies.");
+  if(/حدود النموذج|model limits|دقة/.test(s))
+    return L("النموذج تعليمي: هواء بارد قياسي بـcp/cv ثابتين، بلا احتراق حقيقي أو خسائر ضغط أو احتكاك، فالكفاءات أعلى من المحركات الحقيقية عادة. التفاصيل في قسم النظرية والحدود.",
+      "Educational model: cold air-standard with constant cp/cv, no real combustion, pressure losses or friction, so efficiencies run above real engines. Details in Theory & Limits.");
+  if(/لوحة التحكم|dashboard|مؤشرات/.test(s))
+    return L(`اللوحة تعرض 12 مؤشراً حياً: كفاءة الدورة ${cur?pct(cur.eta):"—"}، حرارة الجدار ${curWall?fmt(curWall.q,0):"—"} W، فعالية المبادل ${curHX&&curHX.valid?pct(curHX.eff):"—"} وغيرها — كلها من مدخلاتك الحالية.`,
+      `The dashboard shows 12 live indicators: cycle efficiency ${cur?pct(cur.eta):"—"}, wall heat ${curWall?fmt(curWall.q,0):"—"} W, exchanger ε ${curHX&&curHX.valid?pct(curHX.eff):"—"} and more — all from your current inputs.`);
+  return null;
+}
+const sabHistory=[];
+$("sabForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const q=$("sabIn").value.trim();if(!q)return;
+  $("sabIn").value="";sabSay(q,true);
+  const local=localAnswer(q);
+  if(local){sabSay(local);sabHistory.push({role:"user",content:q},{role:"assistant",content:local});return;}
+  const wait=document.createElement("div");wait.className="msg bot";wait.textContent=L("صابونة تفكّر…","Sabouna is thinking…");
+  $("sabMsgs").appendChild(wait);
+  try{
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:q,project:"LAB 12 Thermodynamics & Heat Transfer Lab",lang,history:sabHistory.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    wait.remove();
+    if(res.ok&&data.reply){sabSay(data.reply);sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else sabSay(data.error||L("عذراً، المساعد العام غير متاح الآن. اسألني عن الدورات أو الجدار أو المبادل وسأجيب محلياً.","Sorry, the general assistant is unavailable now. Ask me about cycles, the wall or the exchanger and I will answer locally."));
+  }catch(err){wait.remove();sabSay(L("عذراً، تعذّر الاتصال بالمساعد العام الآن. أسئلة المختبر أجيب عنها محلياً.","Sorry, could not reach the general assistant now. Lab questions I answer locally."));}
+});
+function renderChips(){
+  const chips=[L("ما كفاءة الدورة الحالية؟","What is the current cycle efficiency?"),
+    L("اشرح الدورات الثلاث","Explain the three cycles"),
+    L("كيف أستخدم المختبر؟","How do I use the lab?"),
+    L("ما حدود النموذج؟","What are the model limits?")];
+  $("sabChips").innerHTML="";
+  chips.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;
+    b.addEventListener("click",()=>{$("sabIn").value=t;$("sabForm").requestSubmit();});$("sabChips").appendChild(b);});
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll("input,select").forEach(el=>{
+  if(el.id==="sabIn")return;
+  el.addEventListener("input",render);el.addEventListener("change",render);
+});
+$("cycle").addEventListener("change",()=>logEv("تبديل نوع الدورة","Cycle type changed"));
+applyLang();
+logEv("فُتح المختبر وحُسبت القيم الافتراضية","Lab opened, defaults computed");
+</script>
+
+<script>
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="network",CAP="LIVE NETWORK · REAL-TIME MOTION";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",function(){
+    running=!document.hidden;if(running)loop();else cancelAnimationFrame(raf);});}
+})();
+</script>
+
+</body>
+</html>
